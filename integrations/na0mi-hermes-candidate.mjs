@@ -31,7 +31,7 @@ export function verifyCandidateReceipt(receipt) {
 export function evaluateWolfForHermes(input, now=()=>new Date()) {
   if(!plain(input)||Object.keys(input).sort().join(',')!=='input_scope,request,task_id,trace_id')throw Error('INVALID_INPUT_SCHEMA');
   const {task_id,trace_id,input_scope,request}=input;
-  if(!ID.test(task_id)||!ID.test(trace_id)||input_scope!=='synthetic-public-demo')throw Error('INPUT_SCOPE_OR_ID_DENIED');
+  if(typeof task_id!=='string'||typeof trace_id!=='string'||!ID.test(task_id)||!ID.test(trace_id)||input_scope!=='synthetic-public-demo')throw Error('INPUT_SCOPE_OR_ID_DENIED');
   if(typeof request!=='string'||request.length<10||request.length>4000)throw Error('INVALID_REQUEST');
   // Best-effort secret filter, not full DLP. Only explicitly labeled synthetic public demo requests.
   if(/(?:sk-[a-z0-9_-]{10,}|bearer\s+[a-z0-9._~+/-]{8,}|(?:password|client_secret|api[_-]?key)\s*[=:]\s*[^\s;,]+)/i.test(request))throw Error('SENSITIVE_REQUEST_DENIED');
