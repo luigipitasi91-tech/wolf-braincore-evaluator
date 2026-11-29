@@ -68,3 +68,14 @@ test('different trace IDs yield different receipts',()=>{
  const a=evaluate(sample),b=evaluate({...sample,trace_id:'trace-wolf-002'});
  assert.notEqual(a.receipt_sha256,b.receipt_sha256);
 });
+
+test('missing identifiers cannot be coerced into valid strings',()=>{
+ assert.throws(()=>evaluate({...sample,task_id:undefined}),/DENIED/);
+ assert.throws(()=>evaluate({...sample,trace_id:undefined}),/DENIED/);
+ assert.throws(()=>evaluate({...sample,task_id:null}),/DENIED/);
+ assert.throws(()=>evaluate({...sample,trace_id:{toString:()=> 'fake-id'}}),/DENIED/);
+});
+test('non-string identifiers are never accepted',()=>{
+ assert.throws(()=>evaluate({...sample,task_id:123456}),/DENIED/);
+ assert.throws(()=>evaluate({...sample,trace_id:123456}),/DENIED/);
+});
